@@ -264,20 +264,25 @@ namespace BrowserStack
       modifyBinaryPermission();
     }
 
-    public virtual void Run(string accessKey, string folder, string logFilePath, string processType)
+    // Pass the access key with the explicit --key flag (same as the Node and Java bindings)
+    // rather than as a bare positional argument. The binary and its log/telemetry sanitizers
+    // recognise --key and mask its value; a bare positional key is not recognised as a secret.
+    // --key and the key are separate argv elements: the --key=VALUE form is not masked.
+    protected List<string> BuildRunArguments(string accessKey, string folder, string processType)
     {
-      List<string> arguments = new List<string> { "-d", processType };
+      List<string> arguments = new List<string> { "-d", processType, "--key", accessKey };
       if (folder != null && folder.Trim().Length != 0)
       {
         arguments.Add("-f");
-        arguments.Add(accessKey);
         arguments.Add(folder);
       }
-      else
-      {
-        arguments.Add(accessKey);
-      }
       arguments.AddRange(binaryArguments);
+      return arguments;
+    }
+
+    public virtual void Run(string accessKey, string folder, string logFilePath, string processType)
+    {
+      List<string> arguments = BuildRunArguments(accessKey, folder, processType);
       if (!File.Exists(binaryAbsolute))
       {
         downloadBinary();

@@ -96,6 +96,31 @@ namespace BrowserStack_Unit_Tests
       CollectionAssert.AreEqual(new List<string> { "-dummyFlag", "dummyValue" }, tunnel.getBinaryArguments());
     }
     [TestMethod]
+    public void TestRunArgumentsPassKeyWithKeyFlag()
+    {
+      tunnel = new TunnelClass();
+      tunnel.addBinaryArguments(new List<string> { "-logFile", "local.log" });
+      CollectionAssert.AreEqual(
+        new List<string> { "-d", "start", "--key", "dummyKey", "-logFile", "local.log" },
+        tunnel.getRunArguments("dummyKey", "", "start"));
+    }
+    [TestMethod]
+    public void TestRunArgumentsPassKeyWithKeyFlagInFolderMode()
+    {
+      tunnel = new TunnelClass();
+      tunnel.addBinaryArguments(new List<string> { "-logFile", "local.log" });
+      CollectionAssert.AreEqual(
+        new List<string> { "-d", "start", "--key", "dummyKey", "-f", "/my/awesome folder", "-logFile", "local.log" },
+        tunnel.getRunArguments("dummyKey", "/my/awesome folder", "start"));
+    }
+    [TestMethod]
+    public void TestStopArgumentsPassKeyWithKeyFlag()
+    {
+      tunnel = new TunnelClass();
+      List<string> arguments = tunnel.getRunArguments("dummyKey", null, "stop");
+      CollectionAssert.AreEqual(new List<string> { "-d", "stop", "--key", "dummyKey" }, arguments);
+    }
+    [TestMethod]
     public void TestBinaryArgumentsAreEmptyOnNull()
     {
       tunnel = new TunnelClass();
@@ -214,6 +239,10 @@ namespace BrowserStack_Unit_Tests
       public void setBinaryAbsolute(string path)
       {
         binaryAbsolute = path;
+      }
+      public List<string> getRunArguments(string accessKey, string folder, string processType)
+      {
+        return BuildRunArguments(accessKey, folder, processType);
       }
     }
   }
